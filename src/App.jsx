@@ -25,35 +25,81 @@ const systems = [
 ];
 
 /* ── AWaRe data ─────────────────────────────────────────── */
+// data.json carries no AWaRe field, so map drug ids → WHO AWaRe group (by generic name)
+const awareGroupById = {
+  amikacin: 'Access', amoxicillin: 'Access', 'amox-clav': 'Access', 'ampicillin-sulbactam': 'Access',
+  cephalexin: 'Access', chloramphenicol: 'Access', clindamycin: 'Access', flucloxacillin: 'Access',
+  cotrimoxazole: 'Access', doxycycline: 'Access', gentamicin: 'Access', metronidazole: 'Access',
+  nitrofurantoin: 'Access',
+  azithromycin: 'Watch', cefepime: 'Watch', cefixime: 'Watch', cefotaxime: 'Watch', ceftazidime: 'Watch',
+  ceftriaxone: 'Watch', cefuroxime: 'Watch', cefoxitin: 'Watch', 'cefoperazone-sulbactam': 'Watch',
+  ciprofloxacin: 'Watch', clarithromycin: 'Watch', ertapenem: 'Watch', erythromycin: 'Watch',
+  levofloxacin: 'Watch', meropenem: 'Watch', 'piperacillin-tazobactam': 'Watch', rifampicin: 'Watch',
+  teicoplanin: 'Watch', vancomycin: 'Watch', aztreonam: 'Watch',
+  colistin: 'Reserve',
+};
+const awareDrugs = (cat) => Object.entries(data.antibiotics)
+  .filter(([id, v]) => (v.aware_category || v.aware || awareGroupById[id]) === cat)
+  .map(([id, v]) => ({ id, name: v.name }));
+
 const awareData = {
   Access: {
     color: '#34d399',
     bg: 'rgba(16,185,129,0.08)',
     border: 'rgba(16,185,129,0.25)',
     desc: 'Narrow spectrum. First-line choice for most common infections. Widely available and low resistance risk.',
-    drugs: Object.entries(data.antibiotics)
-      .filter(([, v]) => v.aware_category === 'Access' || v.aware === 'Access')
-      .map(([, v]) => v.name),
+    definition: 'Antibiotics that have activity against a wide range of commonly encountered susceptible pathogens and lower resistance potential. These should be widely available, affordable, and used as empiric first- or second-choice treatments.',
+    classes: [
+      ['Penicillins', 'Amoxicillin, Ampicillin, Benzathine benzylpenicillin, Benzylpenicillin, Cloxacillin, Phenoxymethylpenicillin (Penicillin V), Procaine benzylpenicillin'],
+      ['Beta-lactam + Inhibitor', 'Amoxicillin/clavulanic acid'],
+      ['Cephalosporins (1st Gen)', 'Cefadroxil, Cefalexin, Cefazolin'],
+      ['Aminoglycosides', 'Amikacin, Gentamicin'],
+      ['Tetracyclines', 'Doxycycline, Tetracycline'],
+      ['Sulfonamides & Trimethoprim', 'Sulfamethoxazole + Trimethoprim (Co-trimoxazole), Trimethoprim'],
+      ['Nitroimidazoles', 'Metronidazole, Tinidazole'],
+      ['Others', 'Chloramphenicol, Clindamycin, Nitrofurantoin, Spectinomycin'],
+    ],
+    drugs: awareDrugs('Access'),
   },
   Watch: {
     color: '#fbbf24',
     bg: 'rgba(245,158,11,0.08)',
     border: 'rgba(245,158,11,0.25)',
     desc: 'Higher resistance potential. Use carefully and monitor consumption.',
-    drugs: Object.entries(data.antibiotics)
-      .filter(([, v]) => v.aware_category === 'Watch' || v.aware === 'Watch')
-      .map(([, v]) => v.name),
+    definition: 'Antibiotics with a higher resistance potential. These are recommended as first- or second-choice treatments only for specific, limited indications. They are key targets for stewardship programs and monitoring.',
+    classes: [
+      ['Macrolides', 'Azithromycin, Clarithromycin, Erythromycin, Roxithromycin'],
+      ['Fluoroquinolones', 'Ciprofloxacin, Levofloxacin, Moxifloxacin, Norfloxacin, Ofloxacin'],
+      ['Cephalosporins (2nd Gen)', 'Cefaclor, Cefuroxime'],
+      ['Cephalosporins (3rd Gen)', 'Cefdinir, Cefixime, Cefotaxime, Ceftazidime, Ceftriaxone, Cefpodoxime'],
+      ['Cephalosporins (4th Gen)', 'Cefepime'],
+      ['Carbapenems', 'Ertapenem, Imipenem/cilastatin, Meropenem'],
+      ['Anti-pseudomonal Penicillins', 'Piperacillin/tazobactam, Ticarcillin/clavulanic acid'],
+      ['Glycopeptides', 'Vancomycin (Oral & IV), Teicoplanin'],
+      ['Others', 'Fosfomycin (Oral), Rifampicin'],
+    ],
+    drugs: awareDrugs('Watch'),
   },
   Reserve: {
     color: '#f87171',
     bg: 'rgba(239,68,68,0.08)',
     border: 'rgba(239,68,68,0.25)',
     desc: 'Last-resort antibiotics. Use only for severe infections with MDR pathogens.',
-    drugs: Object.entries(data.antibiotics)
-      .filter(([, v]) => v.aware_category === 'Reserve' || v.aware === 'Reserve')
-      .map(([, v]) => v.name),
+    definition: 'Last-resort antibiotics. These should be reserved for the treatment of confirmed or suspected infections due to multi-drug-resistant (MDR) organisms and tailored to specific highly resistant pathogens.',
+    classes: [
+      ['Polymyxins', 'Colistin, Polymyxin B'],
+      ['Oxazolidinones', 'Linezolid, Tedizolid'],
+      ['Lipopeptides', 'Daptomycin'],
+      ['Glycylcyclines', 'Tigecycline'],
+      ['Newer Beta-lactam/Inhibitors', 'Ceftazidime/avibactam, Meropenem/vaborbactam, Ceftolozane/tazobactam'],
+      ['Siderophore Cephalosporins', 'Cefiderocol'],
+      ['Others', 'Fosfomycin (IV), Minocycline (IV), Plazomicin, Eravacycline, Omadacycline'],
+    ],
+    drugs: awareDrugs('Reserve'),
   },
 };
+
+const awareNotRecommended = 'The WHO also includes a fourth "Not Recommended" category consisting of fixed-dose combinations of multiple broad-spectrum antibiotics that lack evidence-based clinical indications and carry a high risk of driving resistance (e.g., Cefixime + Ofloxacin or Ampicillin + Cloxacillin).';
 
 /* ── Tab definitions ────────────────────────────────────── */
 const TABS = [
@@ -71,7 +117,7 @@ export default function App() {
   const [activeTab,       setActiveTab]       = useState('home');
   const [sidebarOpen,     setSidebarOpen]     = useState(false);
   const [darkMode,        setDarkMode]        = useState(false);
-  const [awareOpen,       setAwareOpen]       = useState(false);
+  const [awareOpen,       setAwareOpen]       = useState(null);
   const [infoModal,       setInfoModal]       = useState(null); // 'disclaimer' | 'privacy' | 'about'
   const [systemFilter,    setSystemFilter]    = useState(null); // for system click → disease list
 
@@ -217,74 +263,102 @@ export default function App() {
       )}
 
       {/* ── AWaRe Popup Modal ──────────────────────────────── */}
-      {awareOpen && (
-        <div style={{
-          position: 'fixed', inset: 0, zIndex: 200,
-          display: 'flex', alignItems: 'center', justifyContent: 'center',
-          padding: '16px',
-          background: 'rgba(0,0,0,0.55)',
-          backdropFilter: 'blur(6px)',
-        }} onClick={() => setAwareOpen(false)}>
-          <div onClick={e => e.stopPropagation()} style={{
-            width: '100%', maxWidth: '520px', maxHeight: '80vh',
-            borderRadius: '20px', overflow: 'hidden',
-            background: darkMode ? 'rgba(13,20,36,0.98)' : '#ffffff',
-            border: darkMode ? '1px solid rgba(6,182,212,0.25)' : '1px solid rgba(6,182,212,0.3)',
-            boxShadow: '0 24px 64px rgba(0,0,0,0.5)',
-            display: 'flex', flexDirection: 'column',
-          }}>
-            {/* Modal header */}
-            <div style={{
-              display: 'flex', alignItems: 'center', justifyContent: 'space-between',
-              padding: '20px 24px 16px',
-              borderBottom: darkMode ? '1px solid rgba(255,255,255,0.07)' : '1px solid rgba(6,182,212,0.15)',
+      {awareOpen && (() => {
+        const isOverview = awareOpen === 'overview';
+        const g = awareData[awareOpen];
+        const txt = darkMode ? '#e2e8f0' : '#0f172a';
+        const sub = darkMode ? '#94a3b8' : '#475569';
+        const goDrug = (id) => { setAwareOpen(null); setActiveTab('drugs'); openDrug(id); };
+        const close = () => setAwareOpen(null);
+        const accent = isOverview ? '#06b6d4' : g.color;
+        return (
+          <div style={{
+            position: 'fixed', inset: 0, zIndex: 200, display: 'flex', alignItems: 'center', justifyContent: 'center',
+            padding: '16px', background: 'rgba(0,0,0,0.55)', backdropFilter: 'blur(6px)',
+          }} onClick={close}>
+            <div onClick={e => e.stopPropagation()} style={{
+              width: '100%', maxWidth: '480px', maxHeight: '82vh', borderRadius: '20px', overflow: 'hidden',
+              background: darkMode ? 'rgba(13,20,36,0.98)' : '#ffffff',
+              border: `1px solid ${isOverview ? 'rgba(6,182,212,0.3)' : g.border}`,
+              boxShadow: '0 24px 64px rgba(0,0,0,0.5)', display: 'flex', flexDirection: 'column',
             }}>
-              <div style={{ display: 'flex', alignItems: 'center', gap: '10px' }}>
-                <div style={{ width: '34px', height: '34px', borderRadius: '10px', background: 'linear-gradient(135deg, #0891b2, #6366f1)', display: 'flex', alignItems: 'center', justifyContent: 'center', boxShadow: '0 4px 14px rgba(6,182,212,0.35)' }}>
-                  <ShieldAlert size={17} color="white" />
+              {/* Header */}
+              <div style={{
+                display: 'flex', alignItems: 'center', justifyContent: 'space-between', padding: '18px 22px 14px',
+                borderBottom: darkMode ? '1px solid rgba(255,255,255,0.07)' : '1px solid rgba(6,182,212,0.15)',
+                background: isOverview ? 'transparent' : g.bg,
+              }}>
+                <div style={{ display: 'flex', alignItems: 'center', gap: '10px' }}>
+                  <div style={{ width: '34px', height: '34px', borderRadius: '10px', background: isOverview ? 'linear-gradient(135deg, #0891b2, #6366f1)' : g.color, display: 'flex', alignItems: 'center', justifyContent: 'center' }}>
+                    <ShieldAlert size={17} color="white" />
+                  </div>
+                  <div>
+                    <h2 style={{ margin: 0, fontSize: '16px', fontWeight: 800, color: isOverview ? txt : g.color }}>
+                      {isOverview ? 'WHO AWaRe Classification' : `${awareOpen} Group`}
+                    </h2>
+                    <p style={{ margin: 0, fontSize: '11px', color: sub, fontWeight: 500 }}>
+                      {isOverview ? 'Antibiotic stewardship framework' : `${g.drugs.length} antibiotics in this app`}
+                    </p>
+                  </div>
                 </div>
-                <div>
-                  <h2 style={{ margin: 0, fontSize: '15px', fontWeight: 800, color: darkMode ? '#f1f5f9' : '#0f172a' }}>WHO AWaRe Classification</h2>
-                  <p style={{ margin: 0, fontSize: '11px', color: darkMode ? '#64748b' : '#64748b', fontWeight: 500 }}>Antibiotic stewardship framework</p>
-                </div>
+                <button onClick={close} style={{ width: '32px', height: '32px', borderRadius: '8px', border: 'none', background: darkMode ? 'rgba(255,255,255,0.06)' : 'rgba(0,0,0,0.06)', display: 'flex', alignItems: 'center', justifyContent: 'center', cursor: 'pointer', color: sub }}>
+                  <X size={16} />
+                </button>
               </div>
-              <button onClick={() => setAwareOpen(false)} style={{ width: '32px', height: '32px', borderRadius: '8px', border: 'none', background: darkMode ? 'rgba(255,255,255,0.06)' : 'rgba(0,0,0,0.06)', display: 'flex', alignItems: 'center', justifyContent: 'center', cursor: 'pointer', color: darkMode ? '#94a3b8' : '#64748b' }}>
-                <X size={16} />
-              </button>
-            </div>
-            {/* Modal body */}
-            <div style={{ overflowY: 'auto', padding: '20px 24px', display: 'flex', flexDirection: 'column', gap: '14px' }}>
-              {Object.entries(awareData).map(([cat, info]) => (
-                <div key={cat} style={{ borderRadius: '14px', overflow: 'hidden', border: `1px solid ${info.border}`, background: info.bg }}>
-                  <div style={{ padding: '12px 16px', borderBottom: `1px solid ${info.border}`, display: 'flex', alignItems: 'center', gap: '8px' }}>
-                    <span style={{ width: '10px', height: '10px', borderRadius: '50%', background: info.color, display: 'inline-block', flexShrink: 0, boxShadow: `0 0 8px ${info.color}` }} />
-                    <span style={{ fontSize: '12px', fontWeight: 900, letterSpacing: '0.1em', textTransform: 'uppercase', color: info.color }}>{cat}</span>
-                    <span style={{ marginLeft: 'auto', fontSize: '11px', color: darkMode ? '#475569' : '#64748b', fontWeight: 600 }}>{info.desc}</span>
-                  </div>
-                  <div style={{ padding: '12px 16px', display: 'flex', flexWrap: 'wrap', gap: '6px' }}>
-                    {info.drugs.length > 0 ? info.drugs.map(d => (
-                      <span key={d} style={{
-                        padding: '4px 10px', borderRadius: '20px', fontSize: '11px', fontWeight: 700,
-                        background: darkMode ? 'rgba(255,255,255,0.06)' : 'rgba(0,0,0,0.05)',
-                        border: `1px solid ${info.border}`, color: info.color,
-                      }}>{d}</span>
-                    )) : (
-                      <span style={{ fontSize: '12px', color: darkMode ? '#475569' : '#94a3b8', fontStyle: 'italic' }}>
-                        See full drug profiles for AWaRe classifications
-                      </span>
-                    )}
-                  </div>
-                </div>
-              ))}
-              <div style={{ padding: '10px 14px', borderRadius: '10px', background: darkMode ? 'rgba(255,255,255,0.03)' : 'rgba(0,0,0,0.03)', border: darkMode ? '1px solid rgba(255,255,255,0.06)' : '1px solid rgba(0,0,0,0.06)' }}>
-                <p style={{ margin: 0, fontSize: '11px', color: darkMode ? '#475569' : '#64748b', lineHeight: 1.6 }}>
-                  Source: WHO AWaRe Classification 2021. Antibiotic classifications may vary per individual drug profile in this database.
-                </p>
+
+              {/* Body */}
+              <div style={{ overflowY: 'auto', padding: '18px 22px 22px', display: 'flex', flexDirection: 'column', gap: '16px' }}>
+                {isOverview ? (
+                  <>
+                    <p style={{ margin: 0, fontSize: '13px', lineHeight: 1.65, color: sub }}>
+                      The WHO AWaRe framework sorts antibiotics into three stewardship groups — <b style={{ color: '#34d399' }}>Access</b>, <b style={{ color: '#fbbf24' }}>Watch</b> and <b style={{ color: '#f87171' }}>Reserve</b> — to promote appropriate use and slow antimicrobial resistance.
+                    </p>
+                    {Object.entries(awareData).map(([cat, info]) => (
+                      <button key={cat} onClick={() => setAwareOpen(cat)} style={{ textAlign: 'left', cursor: 'pointer', padding: '10px 14px', borderRadius: '12px', background: info.bg, border: `1px solid ${info.border}`, display: 'flex', alignItems: 'center', gap: '10px' }}>
+                        <span style={{ width: '9px', height: '9px', borderRadius: '50%', background: info.color, flexShrink: 0 }} />
+                        <span style={{ fontSize: '12px', color: sub, flex: 1 }}><b style={{ color: info.color }}>{cat}</b> — {info.desc}</span>
+                        <ChevronRight size={14} style={{ color: info.color }} />
+                      </button>
+                    ))}
+                    <p style={{ margin: 0, fontSize: '11px', color: sub, lineHeight: 1.6 }}>{awareNotRecommended}</p>
+                    <p style={{ margin: 0, fontSize: '11px', color: darkMode ? '#64748b' : '#64748b' }}>Tap a group above, or a group badge on the home page, to see its antibiotics.</p>
+                  </>
+                ) : (
+                  <>
+                    <p style={{ margin: 0, fontSize: '13px', lineHeight: 1.6, color: sub }}>{g.definition}</p>
+
+                    <div>
+                      <p style={{ margin: '0 0 8px', fontSize: '11px', fontWeight: 800, letterSpacing: '0.08em', textTransform: 'uppercase', color: g.color }}>Antibiotics in the {awareOpen} group</p>
+                      <div style={{ display: 'flex', flexDirection: 'column' }}>
+                        {g.classes.map(([cls, abx]) => (
+                          <div key={cls} style={{ padding: '9px 0', borderTop: `1px dashed ${g.border}` }}>
+                            <div style={{ fontSize: '11px', fontWeight: 800, color: g.color, marginBottom: '6px' }}>{cls}</div>
+                            <div style={{ display: 'flex', flexWrap: 'wrap', gap: '6px' }}>
+                              {abx.split(', ').map(name => {
+                                const key = name.replace(/\s*\(.*\)/, '').trim().toLowerCase();
+                                const match = g.drugs.find(d => d.name.toLowerCase().startsWith(key));
+                                return match ? (
+                                  <button key={name} onClick={() => goDrug(match.id)} title="Open drug profile" style={{ padding: '5px 11px', borderRadius: '20px', fontSize: '12px', fontWeight: 700, cursor: 'pointer', background: g.bg, border: `1px solid ${g.color}`, color: g.color, display: 'inline-flex', alignItems: 'center', gap: '4px' }}>
+                                    {name} <ChevronRight size={11} />
+                                  </button>
+                                ) : (
+                                  <span key={name} style={{ padding: '5px 11px', borderRadius: '20px', fontSize: '12px', fontWeight: 500, color: sub, border: `1px dashed ${g.border}` }}>{name}</span>
+                                );
+                              })}
+                            </div>
+                          </div>
+                        ))}
+                      </div>
+                      <p style={{ margin: '8px 0 0', fontSize: '10.5px', color: darkMode ? '#64748b' : '#94a3b8' }}>Highlighted drugs have a profile in this app — tap to open. Dashed ones are WHO-listed only.</p>
+                    </div>
+                    <p style={{ margin: 0, fontSize: '10.5px', color: darkMode ? '#64748b' : '#94a3b8' }}>Source: WHO AWaRe Classification 2021.</p>
+                  </>
+                )}
               </div>
             </div>
           </div>
-        </div>
-      )}
+        );
+      })()}
 
       {/* ── Desktop Sidebar ──────────────────────────────── */}
       <aside style={{
@@ -465,7 +539,7 @@ export default function App() {
           ) : activeTab === 'guide' ? (
             <ReferencePage theme={theme} />
           ) : (
-            <HomePage onSelectDisease={openDisease} onSelectDrug={openDrug} onTabChange={setActiveTab} onSystemClick={handleSystemClick} onAwareOpen={() => setAwareOpen(true)} onInfoOpen={(k) => setInfoModal(k)} theme={theme} />
+            <HomePage onSelectDisease={openDisease} onSelectDrug={openDrug} onTabChange={setActiveTab} onSystemClick={handleSystemClick} onAwareOpen={(c) => setAwareOpen(c || 'overview')} onInfoOpen={(k) => setInfoModal(k)} theme={theme} />
           )}
         </div>
 
@@ -959,7 +1033,7 @@ function HomePage({ onSelectDisease, onSelectDrug, onTabChange, onSystemClick, o
           </div>
 
           {/* AWaRe Strip — clickable */}
-          <button onClick={onAwareOpen} style={{
+          <div role="button" tabIndex={0} onClick={() => onAwareOpen('overview')} style={{
             ...card(theme),
             padding: '1.1rem 1.4rem', width: '100%', textAlign: 'left', cursor: 'pointer',
             transition: 'all 0.22s', background: dark ? 'rgba(8,14,28,0.9)' : 'rgba(240,249,255,0.9)',
@@ -977,12 +1051,15 @@ function HomePage({ onSelectDisease, onSelectDrug, onTabChange, onSystemClick, o
                 { label: 'Watch',   cls: { bg: 'rgba(245,158,11,0.1)',  border: 'rgba(245,158,11,0.25)',  color: '#fbbf24' } },
                 { label: 'Reserve', cls: { bg: 'rgba(239,68,68,0.1)',   border: 'rgba(239,68,68,0.25)',   color: '#f87171' } },
               ].map(a => (
-                <div key={a.label} style={{ flex: 1, borderRadius: '10px', padding: '9px 10px', background: a.cls.bg, border: `1px solid ${a.cls.border}` }}>
+                <button key={a.label} onClick={(e) => { e.stopPropagation(); onAwareOpen(a.label); }}
+                  style={{ flex: 1, borderRadius: '10px', padding: '9px 10px', background: a.cls.bg, border: `1px solid ${a.cls.border}`, cursor: 'pointer', textAlign: 'left', transition: 'transform 0.15s' }}
+                  onMouseEnter={e => { e.currentTarget.style.transform = 'scale(1.04)'; }}
+                  onMouseLeave={e => { e.currentTarget.style.transform = ''; }}>
                   <span style={{ fontSize: '11px', fontWeight: 800, letterSpacing: '0.06em', textTransform: 'uppercase', color: a.cls.color, display: 'block' }}>{a.label}</span>
-                </div>
+                </button>
               ))}
             </div>
-          </button>
+          </div>
         </div>
       </div>
 
@@ -1166,16 +1243,25 @@ function ReferencePage({ theme }) {
 
       <div style={{ ...card(theme), padding: '20px', display: 'flex', flexDirection: 'column', gap: '12px' }}>
         <h2 style={{ fontSize: '15px', fontWeight: 800, color: theme.textPrimary, display: 'flex', alignItems: 'center', gap: '8px' }}><BookOpen size={16} style={{ color: theme.accent }} /> WHO AWaRe Classification</h2>
-        {[
-          { label: 'Access',  color: '#34d399', bg: 'rgba(16,185,129,0.1)', border: 'rgba(16,185,129,0.25)', desc: 'Narrow spectrum. First-line choice for most common infections.' },
-          { label: 'Watch',   color: '#fbbf24', bg: 'rgba(245,158,11,0.1)', border: 'rgba(245,158,11,0.25)', desc: 'Higher resistance potential. Use carefully.' },
-          { label: 'Reserve', color: '#f87171', bg: 'rgba(239,68,68,0.1)',  border: 'rgba(239,68,68,0.25)',  desc: 'Last-resort antibiotics. MDR pathogens only.' },
-        ].map(item => (
-          <div key={item.label} style={{ borderRadius: '12px', border: `1px solid ${item.border}`, padding: '12px 14px', background: item.bg }}>
-            <p style={{ fontSize: '11px', fontWeight: 900, textTransform: 'uppercase', letterSpacing: '0.08em', color: item.color, margin: '0 0 4px' }}>{item.label}</p>
-            <p style={{ fontSize: '12px', color: dark ? '#94a3b8' : '#334155', margin: 0, lineHeight: 1.5 }}>{item.desc}</p>
+        <p style={{ fontSize: '12px', color: theme.textMuted, margin: 0, lineHeight: 1.6 }}>
+          The WHO AWaRe framework classifies antibiotics into three primary stewardship groups — Access, Watch and Reserve — to emphasize their optimal use and potential for antimicrobial resistance.
+        </p>
+        {Object.entries(awareData).map(([label, item]) => (
+          <div key={label} style={{ borderRadius: '12px', border: `1px solid ${item.border}`, padding: '12px 14px', background: item.bg }}>
+            <p style={{ fontSize: '11px', fontWeight: 900, textTransform: 'uppercase', letterSpacing: '0.08em', color: item.color, margin: '0 0 4px' }}>{label}</p>
+            <p style={{ fontSize: '12px', color: dark ? '#94a3b8' : '#334155', margin: '0 0 8px', lineHeight: 1.5 }}>{item.definition}</p>
+            {item.classes.map(([cls, abx]) => (
+              <div key={cls} style={{ display: 'grid', gridTemplateColumns: 'minmax(110px, 34%) 1fr', gap: '10px', padding: '6px 0', borderTop: `1px dashed ${item.border}` }}>
+                <span style={{ fontSize: '11px', fontWeight: 800, color: item.color }}>{cls}</span>
+                <span style={{ fontSize: '11.5px', color: dark ? '#94a3b8' : '#475569', lineHeight: 1.5 }}>{abx}</span>
+              </div>
+            ))}
           </div>
         ))}
+        <div style={{ borderRadius: '12px', border: dark ? '1px solid rgba(148,163,184,0.2)' : '1px solid rgba(15,23,42,0.12)', padding: '12px 14px', background: dark ? 'rgba(148,163,184,0.06)' : 'rgba(15,23,42,0.04)' }}>
+          <p style={{ fontSize: '11px', fontWeight: 900, textTransform: 'uppercase', letterSpacing: '0.08em', color: theme.textPrimary, margin: '0 0 4px' }}>⬛ Not Recommended</p>
+          <p style={{ fontSize: '12px', color: dark ? '#94a3b8' : '#334155', margin: 0, lineHeight: 1.5 }}>{awareNotRecommended}</p>
+        </div>
         <div style={{ marginTop: '8px', textAlign: 'center' }}>
           <a href="https://aware.essentialmeds.org/groups" target="_blank" rel="noopener noreferrer" style={{
             display: 'inline-flex', alignItems: 'center', gap: '8px', padding: '8px 16px', borderRadius: '10px',
