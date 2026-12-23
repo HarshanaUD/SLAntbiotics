@@ -14,3 +14,38 @@ body {
 ::-webkit-scrollbar-track { background: transparent; }
 ::-webkit-scrollbar-thumb { background: rgba(6,182,212,0.35); border-radius: 99px; }
 ::-webkit-scrollbar-thumb:hover { background: rgba(6,182,212,0.6); }
+
+mark {
+  background: rgba(251, 191, 36, 0.35);
+  color: inherit;
+  border-radius: 3px;
+  padding: 0 2px;
+}
+
+/* Visual guide SVGs */
+svg.vg-svg { display: block; width: 100%; height: auto; max-width: 520px; margin: 0 auto; user-select: none; -webkit-tap-highlight-color: transparent; }
+svg.vg-svg text { font-family: 'Inter', system-ui, sans-serif; }
+svg.vg-svg .hot { cursor: pointer; transition: opacity 0.2s; }
+svg.vg-svg .hot:hover .pillbg, svg.vg-svg .hot.sel .pillbg { fill: var(--hc, #0891b2); }
+svg.vg-svg .hot:hover .pilltx, svg.vg-svg .hot.sel .pilltx { fill: #ffffff; }
+svg.vg-svg .hot:hover .dot, svg.vg-svg .hot.sel .dot { stroke: #fbbf24; stroke-width: 3.5; }
+svg.vg-svg .let { cursor: pointer; }
+svg.vg-svg .let.off { opacity: 0.22; pointer-events: none; }
+svg.vg-svg .let:hover circle, svg.vg-svg .let.sel circle { fill: #0891b2; stroke: #22d3ee; }
+svg.vg-svg .let:hover text, svg.vg-svg .let.sel text { fill: #ffffff; }
+
+/* Guideline tables */
+.slcm-tw { overflow-x: auto; border-radius: 12px; -webkit-overflow-scrolling: touch; }
+table.slcm-gt { border-collapse: collapse; width: 100%; font-size: 12.5px; }
+table.slcm-gt th, table.slcm-gt td { padding: 8px 10px; text-align: left; vertical-align: top; white-space: pre-line; min-width: 90px; }
+table.slcm-gt td:first-child { font-weight: 600; }
+
+/* Toast */
+.app-toast {
+  position: fixed; left: 50%; bottom: 84px; transform: translateX(-50%);
+  background: rgba(15, 23, 42, 0.94); color: #f1f5f9; border: 1px solid rgba(6,182,212,0.35);
+  padding: 9px 18px; border-radius: 12px; font-size: 13px; font-weight: 600;
+  box-shadow: 0 12px 32px rgba(0,0,0,0.35); backdrop-filter: blur(12px);
+  z-index: 400; pointer-events: none; transition: opacity 0.2s, transform 0.2s;
+}
+@media (min-width: 1024px) { .app-toast { bottom: 28px; } }
